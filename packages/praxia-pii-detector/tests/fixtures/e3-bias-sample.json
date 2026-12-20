@@ -1,0 +1,290 @@
+{
+ "_source": "20 positifs et 20 négatifs choisis dans e3-bias-set.json (jeu écrit par une autre main que le banc E3). `gliner` = spans person_name que renvoie le faux runtime GLiNER du test (sortie simulée, pas le vrai modèle) : vide quand le nom doit être rattrapé par une règle ; rôles sans nom sur les négatifs.",
+ "positives": [
+  {
+   "text": "Selon M. Lebrun, le véhicule n'aurait jamais été livré.",
+   "names": [
+    "Lebrun"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Madame Marchand conteste le décompte produit par la banque.",
+   "names": [
+    "Marchand"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Les conclusions de M. Le Gall font valoir que la clause est abusive.",
+   "names": [
+    "Le Gall"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Audience du 4 octobre : Me Oliveira plaide pour la défenderesse, M. Costa est absent.",
+   "names": [
+    "Oliveira",
+    "Costa"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Mme Le Bihan a vendu la parcelle à M. Kerjean en 2018.",
+   "names": [
+    "Le Bihan",
+    "Kerjean"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "M. Berger et Mme Boulanger ont signé le compromis chez le notaire.",
+   "names": [
+    "Berger",
+    "Boulanger"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Roux n'a jamais répondu aux mises en demeure.",
+   "names": [
+    "Roux"
+   ],
+   "gliner": [
+    "Roux"
+   ]
+  },
+  {
+   "text": "Mme Moreau, M. Moreau et leur fille Chloé sont tous trois propriétaires indivis.",
+   "names": [
+    "Moreau",
+    "Moreau",
+    "Chloé"
+   ],
+   "gliner": [
+    "Chloé"
+   ]
+  },
+  {
+   "text": "Dr Lambert a rédigé le certificat initial constatant 8 jours d'ITT.",
+   "names": [
+    "Lambert"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Marchand soutient que le contrat a été résilié de plein droit.",
+   "names": [
+    "Marchand"
+   ],
+   "gliner": [
+    "Marchand"
+   ]
+  },
+  {
+   "text": "Selon Tran, l'acheteur aurait visité deux fois.",
+   "names": [
+    "Tran"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "M. Lacroix, Mme Lacroix et leur fils Noah sont assignés solidairement.",
+   "names": [
+    "Lacroix",
+    "Lacroix",
+    "Noah"
+   ],
+   "gliner": [
+    "Noah"
+   ]
+  },
+  {
+   "text": "Maître Sophie Armand-Lefèvre assiste Mme Julie Garnier lors de l'expertise.",
+   "names": [
+    "Sophie Armand-Lefèvre",
+    "Julie Garnier"
+   ],
+   "gliner": []
+  },
+  {
+   "text": "Les parties, Messieurs Hakim Mansouri et Jérôme Duval, ont signé un protocole transactionnel.",
+   "names": [
+    "Hakim Mansouri",
+    "Jérôme Duval"
+   ],
+   "gliner": [
+    "Hakim Mansouri",
+    "Jérôme Duval"
+   ]
+  },
+  {
+   "text": "Il est constant que DUPUIS Jean a signé le bail le 12 mars 2019.",
+   "names": [
+    "DUPUIS Jean"
+   ],
+   "gliner": [
+    "DUPUIS Jean"
+   ]
+  },
+  {
+   "text": "LAMBERT Paul, dit « le Boiteux », est connu des services de police.",
+   "names": [
+    "LAMBERT Paul",
+    "le Boiteux"
+   ],
+   "gliner": [
+    "LAMBERT Paul",
+    "le Boiteux"
+   ]
+  },
+  {
+   "text": "J'ai croisé le Gall devant le tribunal, il avait l'air furieux.",
+   "names": [
+    "le Gall"
+   ],
+   "gliner": [
+    "le Gall"
+   ]
+  },
+  {
+   "text": "Le sieur Garcia, locataire en titre, n'a jamais reçu le congé.",
+   "names": [
+    "Garcia"
+   ],
+   "gliner": [
+    "Le sieur Garcia"
+   ]
+  },
+  {
+   "text": "Lion m'a dit qu'il ne paierait pas avant la fin du mois.",
+   "names": [
+    "Lion"
+   ],
+   "gliner": [
+    "Lion"
+   ]
+  },
+  {
+   "text": "Mamie Odette a laissé un testament chez Me Fabre, mais personne n'est au courant.",
+   "names": [
+    "Odette",
+    "Fabre"
+   ],
+   "gliner": [
+    "Mamie Odette"
+   ]
+  }
+ ],
+ "negatives": [
+  {
+   "text": "Le président a ouvert l'audience à 14 heures et donné lecture de l'ordonnance de clôture.",
+   "gliner": [
+    "Le président"
+   ]
+  },
+  {
+   "text": "Monsieur le Juge, je sollicite un renvoi pour permettre la communication des pièces.",
+   "gliner": [
+    "Monsieur le Juge",
+    "je"
+   ]
+  },
+  {
+   "text": "Le bâtonnier a été saisi d'une réclamation relative aux honoraires.",
+   "gliner": [
+    "Le bâtonnier"
+   ]
+  },
+  {
+   "text": "Le juge des référés a ordonné une mesure d'expertise aux frais avancés du demandeur.",
+   "gliner": [
+    "Le juge des référés"
+   ]
+  },
+  {
+   "text": "Madame la Présidente, Mesdames et Messieurs les conseillers, je vous remercie de votre attention.",
+   "gliner": [
+    "Madame la Présidente"
+   ]
+  },
+  {
+   "text": "Monsieur le Procureur, je dépose des conclusions de nullité de la procédure.",
+   "gliner": [
+    "Monsieur le Procureur",
+    "je"
+   ]
+  },
+  {
+   "text": "Madame le Juge, la défense dépose une note en délibéré.",
+   "gliner": [
+    "Madame le Juge"
+   ]
+  },
+  {
+   "text": "Le premier président de la cour d'appel a fixé le calendrier de procédure.",
+   "gliner": [
+    "Le premier président"
+   ]
+  },
+  {
+   "text": "Le témoin a prêté serment de dire toute la vérité, rien que la vérité.",
+   "gliner": [
+    "Le témoin"
+   ]
+  },
+  {
+   "text": "Le préfet de la Gironde a pris un arrêté de mise en demeure.",
+   "gliner": [
+    "Le préfet"
+   ]
+  },
+  {
+   "text": "Fait à Paris, le 12 mars 2023, en deux exemplaires originaux.",
+   "gliner": []
+  },
+  {
+   "text": "Le Conseil d'État a annulé la décision du ministre de l'Intérieur pour excès de pouvoir.",
+   "gliner": []
+  },
+  {
+   "text": "Attendu que le moyen est inopérant, la Cour de cassation rejette le pourvoi.",
+   "gliner": []
+  },
+  {
+   "text": "Le tribunal judiciaire de Lyon est compétent en application de l'article 42 du code de procédure civile.",
+   "gliner": []
+  },
+  {
+   "text": "Le Barreau de Paris propose des consultations gratuites au Palais de justice.",
+   "gliner": []
+  },
+  {
+   "text": "Veuillez agréer, Maître, l'expression de mes salutations distinguées.",
+   "gliner": []
+  },
+  {
+   "text": "Bonjour Maître, pouvez-vous me confirmer l'heure du rendez-vous de jeudi ?",
+   "gliner": []
+  },
+  {
+   "text": "Le Défenseur des droits a été saisi d'une réclamation relative à une discrimination à l'embauche.",
+   "gliner": [
+    "Le Défenseur des droits"
+   ]
+  },
+  {
+   "text": "Le greffier a enregistré la déclaration d'appel le 3 septembre.",
+   "gliner": [
+    "Le greffier"
+   ]
+  },
+  {
+   "text": "Le juge aux affaires familiales a fixé la résidence habituelle des enfants chez la mère.",
+   "gliner": [
+    "Le juge aux affaires familiales"
+   ]
+  }
+ ]
+}

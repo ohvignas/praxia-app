@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist-electron",
+    "rootDir": "electron",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "verbatimModuleSyntax": false,
+    "isolatedModules": false,
+    "noEmit": false,
+    "incremental": false,
+    "tsBuildInfoFile": null,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    // Résolution « Node » : les sous-chemins `exports` ne sont pas lus par tsc. esbuild (bundle-electron) les lit, lui.
+    "paths": {
+      "@praxia/model-selector/public": ["./node_modules/@praxia/model-selector/dist/public.d.ts"]
+    }
+  },
+  "include": ["electron/**/*"],
+  "exclude": ["node_modules", "dist", "dist-electron", "renderer"]
+}

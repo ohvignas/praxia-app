@@ -1,0 +1,44 @@
+# NOTICE
+
+Copyright (c) 2026 ILLITH GROUP (éditeur de Praxia) — AGPL-3.0-or-later (voir LICENSE).
+
+## Provenance : AnythingLLM
+
+Praxia est un fork d'AnythingLLM de Mintplex Labs Inc.
+https://github.com/Mintplex-Labs/anything-llm
+
+AnythingLLM est publié sous licence MIT ; le texte d'origine est conservé dans
+LICENSES/MIT-AnythingLLM.txt (Copyright (c) Mintplex Labs Inc.). Les fichiers hérités d'AnythingLLM restent sous
+cette licence MIT ; les ajouts et modifications de Praxia sont publiés sous AGPL-3.0-or-later. Le suivi du fork
+(version, commit d'origine) est dans UPSTREAM.md.
+
+## Ajouts de Praxia
+
+Praxia ajoute notamment :
+- une application de bureau macOS (Electron) pour les professions réglementées ;
+- une détection locale de données personnelles (GLiNER et expressions métier) ;
+- un pare-feu de sortie à liste de domaines autorisés ;
+- un journal d'audit à chaîne de hachage (arbre de Merkle) ;
+- une base locale chiffrée (SQLCipher) ;
+- un client de bases juridiques signées et des connecteurs MCP (droit, cabinet) ;
+- une compatibilité de l'API HTTP avec celle d'OpenAI pour le mode serveur.
+
+## Polices
+
+- Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) : SIL Open Font License 1.1,
+  texte dans LICENSES/OFL-Inter.txt.
+- JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) :
+  SIL Open Font License 1.1, texte dans LICENSES/OFL-JetBrainsMono.txt.
+
+## Composants sous licence LGPL
+
+Certaines dépendances sont sous GNU Lesser General Public License et sont utilisées sans modification, en
+bibliothèques séparées que l'utilisateur peut remplacer :
+- libvips, par l'intermédiaire de la bibliothèque `sharp` ;
+- FFmpeg (traitement audio et vidéo).
+Leurs sources sont disponibles auprès de leurs projets respectifs (https://www.libvips.org, https://ffmpeg.org).
+
+## Autres dépendances
+
+Les autres dépendances (npm, Ollama, Electron...) conservent leurs licences propres, en général MIT, Apache-2.0 ou
+BSD. La liste complète s'obtient avec `pnpm licenses list --prod`.

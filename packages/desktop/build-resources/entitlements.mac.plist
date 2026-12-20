@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!--
+    Entitlements de l'app principale, signée Developer ID + hardened runtime.
+    Praxia n'est PAS sandboxée (distribution hors Mac App Store) : on n'inclut donc
+    pas com.apple.security.app-sandbox. Les exceptions hardened-runtime ci-dessous
+    sont nécessaires au moteur JS (V8) et au moteur d'inférence local (onnxruntime /
+    @huggingface/transformers) qui font du JIT et chargent des binaires natifs non
+    signés par Apple, ainsi qu'au backend Node spawné via ELECTRON_RUN_AS_NODE.
+    Pas de com.apple.security.cs.allow-dyld-environment-variables : le hardened runtime
+    ignore donc DYLD_* (DYLD_INSERT_LIBRARIES…), audit 15/11 point 10.
+    tests/entitlements.test.ts fige cette liste.
+  -->
+
+  <!-- V8 + onnxruntime : génération/exécution de code à la volée (JIT). -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+
+  <!-- onnxruntime / WASM : pages mémoire exécutables non signées. -->
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+
+  <!-- Charger les addons natifs (.node) et dylibs tierces non signées par notre Team ID. -->
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+</dict>
+</plist>

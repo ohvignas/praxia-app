@@ -1,0 +1,37 @@
+{
+  "name": "@praxia/storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Praxia storage — SQLCipher AES-256 encrypted SQLite + key derivation (PBKDF2)",
+  "license": "AGPL-3.0-or-later",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf dist node_modules .turbo"
+  },
+  "dependencies": {
+    "better-sqlite3-multiple-ciphers": "^13.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.0",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.12"
+  }
+}

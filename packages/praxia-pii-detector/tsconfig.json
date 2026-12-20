@@ -1,0 +1,11 @@
+{
+  // tsconfig.json couvre src + tests pour ESLint projectService + `pnpm typecheck`.
+  // Le build (`pnpm build`) utilise tsconfig.build.json qui exclut les tests.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["src/**/*", "tests/**/*", "vitest.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,88 @@
+{
+  "name": "@praxia/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Praxia Server — Docker wrapper for Mode Server (multi-user + API HTTP OpenAI-compat)",
+  "license": "AGPL-3.0-or-later",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "tsx watch src/dev-server.ts",
+    "dev:full": "node scripts/dev-local.mjs",
+    "seed:local": "tsx scripts/seed-local.ts",
+    "seed:reset": "tsx scripts/seed-local.ts reset",
+    "start": "node --experimental-specifier-resolution=node dist/dev-server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf dist node_modules .turbo",
+    "db:format": "prisma format --schema=prisma/schema.prisma",
+    "db:validate": "prisma validate --schema=prisma/schema.prisma",
+    "db:generate": "prisma generate --schema=prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "db:migrate:reset": "prisma migrate reset --schema=prisma/schema.prisma --force --skip-seed",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio --schema=prisma/schema.prisma"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma",
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "^1.0.46",
+    "@ai-sdk/openai-compatible": "^2.0.48",
+    "@ai-sdk/provider": "^3.0.10",
+    "@huggingface/transformers": "^4.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@praxia/audit": "workspace:*",
+    "@praxia/legal-api-contract": "workspace:*",
+    "@praxia/legal-knowledge": "workspace:*",
+    "@praxia/mcp-cabinet": "workspace:*",
+    "@praxia/model-selector": "workspace:*",
+    "@praxia/outbound-firewall": "workspace:*",
+    "@praxia/pii-detector": "workspace:*",
+    "@praxia/storage": "workspace:*",
+    "@praxia/web-search": "workspace:^",
+    "@prisma/client": "5.22.0",
+    "ai": "^6.0.196",
+    "assistant-stream": "^0.3.20",
+    "better-sqlite3-multiple-ciphers": "^13.2.0",
+    "cors": "^2.8.5",
+    "docx": "^9",
+    "express": "^4.21.2",
+    "imapflow": "^1.4.2",
+    "mailparser": "^3.9.11",
+    "nodemailer": "^10.6.0",
+    "remark-gfm": "^4",
+    "remark-parse": "^11",
+    "sanitize-html": "^2.18.2",
+    "unified": "^11",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@praxia/mcp-legal": "workspace:*",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^20.16.0",
+    "@types/nodemailer": "^8.0.0",
+    "@types/sanitize-html": "^2.16.1",
+    "jszip": "^3",
+    "prisma": "5.22.0",
+    "tsx": "^4.22.3",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.12"
+  }
+}

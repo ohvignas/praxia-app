@@ -1,0 +1,111 @@
+# Dependencies
+node_modules/
+.pnp.*
+.yarn/cache
+.yarn/install-state.gz
+
+# Build outputs
+dist/
+dist-electron/
+dist-runtime/
+build/
+!packages/praxia-legal-server-index/src/build/
+out/
+*.tsbuildinfo
+
+# Electron
+release/
+!scripts/release/
+*.dmg
+*.exe
+*.AppImage
+*.deb
+*.rpm
+
+# Environment & secrets — tout .env* ignoré (couvre .env.staging/.env.dev/etc.),
+# sauf les modèles d'exemple committés.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.shared
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test outputs
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+.vitest-report.json
+
+# Local data (modèles, DB, etc.)
+.praxia/
+.praxia-legal-cache/
+.praxia-legal-repo/
+data/
+# Inventaire versionné lu par l'adaptateur dila-qr (pas une donnée locale).
+!packages/praxia-legal-pack-builder/data/
+models/
+
+# Ollama binaries — fetchés via scripts/fetch-ollama.sh, jamais committés (~150 Mo chacun).
+packages/desktop/resources/ollama/**/ollama
+packages/desktop/resources/ollama/**/ollama.exe
+# Bibliothèques livrées avec Ollama (libggml-*, mlx_metal_*), retirées de l'index le 19/12/2026 (~330 Mo) :
+# scripts/fetch-ollama.sh les retélécharge à chaque build (build-mac-local.sh:67, build-mac-production.sh:61).
+packages/desktop/resources/ollama/*/*
+!packages/desktop/resources/ollama/*/.gitkeep
+
+# Extension sqlite-vec (vec0) — fetchée au build, jamais committée (comme Ollama).
+packages/desktop/resources/sqlite-vec/*/vec0.*
+
+# Document conversion runtime — généré localement via
+# `pnpm --filter @praxia/desktop provision:document-runtime`, jamais committé.
+packages/desktop/resources/document-tools/**
+!packages/desktop/resources/document-tools/README.md
+
+# Superpowers brainstorming (mockups privés)
+.superpowers/
+
+# Caches
+.turbo/
+.cache/
+
+# Misc
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary AnythingLLM source folder (cleaned at end of Plan 01)
+_anythingllm-source/
+packages/praxia-portal/static/assets/tailwind.css
+
+# Données de test locales (dev:full)
+.praxia-dev-data/
+.praxia-portal-data/
+
+# Pièces de test dev (import RAG local)
+.praxia-dev-pieces/
+
+# Données de validation locale (jamais versionnées)
+.praxia-verify-data/
+
+# Données runtime serveur (DB + clés privées, jamais versionnées)
+packages/shared/server/storage/

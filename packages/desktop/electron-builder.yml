@@ -1,0 +1,167 @@
+# electron-builder config — Praxia Desktop
+#
+# extraResources est déclaré par plateforme : chaque build ne contient QUE le binaire
+# Ollama de la plateforme cible (~150 Mo par binaire — éviter le cross-platform bloat).
+# Voir packages/desktop/resources/ollama/README.md pour la procédure de fetch.
+appId: com.illith.praxia
+productName: Praxia
+
+directories:
+  output: release
+
+afterPack: scripts/electron-builder-after-pack.cjs
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+
+# GLiNER (T12) : onnxruntime-node et sharp sont des modules natifs (binding .node + libonnxruntime.dylib)
+# chargé par le backend (backend-bundle.cjs, externe à esbuild). dlopen ne lit pas dans
+# l'asar : le paquet entier va dans app.asar.unpacked (Electron redirige le require).
+# Vérifié après empaquetage par scripts/electron-builder-after-pack.cjs (sonde Electron).
+asarUnpack:
+  - "**/node_modules/onnxruntime-node/**"
+  # sharp (chargé par @huggingface/transformers, tokenizer de GLiNER) : binding + libvips.
+  - "**/node_modules/sharp/**"
+  - "**/node_modules/@img/**"
+
+# Defaults (override par plateforme ci-dessous)
+extraResources:
+  - from: resources/ollama/README.md
+    to: ollama/README.md
+
+mac:
+  icon: assets/icon.icns
+  category: public.app-category.productivity
+  # macOS 14 minimum (LSMinimumSystemVersion). Le feed d'auto-update porte la même
+  # limite en version Darwin (23.0.0), ajoutée par scripts/release/feed-minimum-system.sh.
+  minimumSystemVersion: "14.0"
+  # Signature Developer ID + hardened runtime + notarisation (Team ID via env).
+  # L'identité « Developer ID Application » est auto-découverte dans le trousseau
+  # (ou importée par electron-builder depuis CSC_LINK/CSC_KEY_PASSWORD). On ne code
+  # PAS le nom du certificat ici : il contient le nom du titulaire (PII).
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build-resources/entitlements.mac.plist
+  # better-sqlite3-multiple-ciphers 13 (Node-API) livre les binaires de toutes les plateformes
+  # (note de version : n'empaqueter que ceux de la cible). L'app macOS charge build/Release
+  # (rebuild:native), à défaut prebuilds/darwin-*.node : Linux et Windows restent dehors,
+  # dans la cible mac seulement (s'ajoute aux `files` communs).
+  files:
+    - "!**/node_modules/better-sqlite3-multiple-ciphers/prebuilds/{linux,linuxmusl,win32}-*.node"
+  entitlementsInherit: build-resources/entitlements.mac.inherit.plist
+  # Notarisation native electron-builder (≥25, notarytool). Identifiants lus depuis
+  # l'environnement : APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+  # (cf. scripts/release/assert-macos-signing-env.sh). Sans ces variables (build local
+  # non signé), electron-builder saute proprement la notarisation.
+  notarize: true
+  target:
+    - target: dmg
+      arch:
+        - arm64
+    - target: zip
+      arch:
+        - arm64
+    - target: dir
+      arch:
+        - arm64
+  extraResources:
+    - from: resources/ollama/darwin-${arch}
+      to: ollama/darwin-${arch}
+      filter:
+        - "**/*"
+    - from: resources/sqlite-vec/darwin-${arch}
+      to: sqlite-vec/darwin-${arch}
+      filter:
+        - "vec0.dylib"
+    - from: resources/legal-packs
+      to: legal-packs
+      filter:
+        - "public-key.pem"
+        - "repository-url.txt"
+    - from: dist-runtime/document-tools
+      to: document-tools
+      filter:
+        - "**/*"
+    # Connecteur MCP curé @praxia/mcp-legal (ADR-020). Le backend le spawne en Node
+    # (ELECTRON_RUN_AS_NODE=1) → server.js (ESM) a besoin de son package.json
+    # (`"type":"module"`) ET de ses dépendances résolvables (@modelcontextprotocol/sdk,
+    # zod). On embarque le package complet (dist + package.json + node_modules).
+    # staging AUTONOME produit par scripts/prepare-mcp-legal.mjs (pnpm deploy --prod):
+    # dist + package.json + node_modules RÉELS (les node_modules pnpm du workspace ne
+    # sont que des symlinks vers la store → morts une fois copiés dans l'app).
+    - from: dist-runtime/mcp-legal
+      to: mcp-legal
+      filter:
+        - "**/*"
+    - from: dist-runtime/mcp-cabinet
+      to: mcp-cabinet
+      filter:
+        - "**/*"
+
+# Feed d'auto-update (electron-updater). `generic` = un simple serveur HTTP qui
+# expose latest-mac.yml + le .zip + le .blockmap. Le portail sert déjà le dir
+# release en public sur /downloads/<fichier> (server.ts serveDownload). On NE
+# publie PAS depuis le build (--publish never) : publish-mac-installer.sh pousse
+# les fichiers. electron-builder génère quand même latest-mac.yml + app-update.yml.
+publish:
+  - provider: generic
+    url: https://praxia.illith.com/downloads
+    channel: latest
+
+dmg:
+  icon: assets/icon.icns
+  background: assets/dmg-background.png
+  iconSize: 100
+  window:
+    width: 540
+    height: 380
+  contents:
+    - x: 140
+      y: 200
+      type: file
+    - x: 400
+      y: 200
+      type: link
+      path: /Applications
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  extraResources:
+    - from: resources/ollama/win32-x64
+      to: ollama/win32-x64
+      filter:
+        - "ollama.exe"
+    - from: resources/sqlite-vec/win32-x64
+      to: sqlite-vec/win32-x64
+      filter:
+        - "vec0.dll"
+    - from: resources/legal-packs
+      to: legal-packs
+      filter:
+        - "public-key.pem"
+        - "repository-url.txt"
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+  extraResources:
+    - from: resources/ollama/linux-x64
+      to: ollama/linux-x64
+      filter:
+        - "ollama"
+    - from: resources/sqlite-vec/linux-x64
+      to: sqlite-vec/linux-x64
+      filter:
+        - "vec0.so"
+    - from: resources/legal-packs
+      to: legal-packs
+      filter:
+        - "public-key.pem"
+        - "repository-url.txt"

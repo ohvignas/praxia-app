@@ -1,0 +1,815 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Uncomment the following lines and comment out the SQLite datasource block above to use PostgreSQL
+// Make sure to set the correct DATABASE_URL in your .env file
+// After swapping run `yarn prisma:setup` from the root directory to migrate the database
+//
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model api_keys {
+  id            Int      @id @default(autoincrement())
+  name          String?
+  secret        String?  @unique
+  createdBy     Int?
+  createdAt     DateTime @default(now())
+  lastUpdatedAt DateTime @default(now())
+}
+
+model workspace_documents {
+  id                   Int                   @id @default(autoincrement())
+  docId                String                @unique
+  filename             String
+  docpath              String
+  workspaceId          Int
+  metadata             String?
+  pinned               Boolean?              @default(false)
+  watched              Boolean?              @default(false)
+  createdAt            DateTime              @default(now())
+  lastUpdatedAt        DateTime              @default(now())
+  workspace            workspaces            @relation(fields: [workspaceId], references: [id])
+  document_sync_queues document_sync_queues?
+}
+
+model invites {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  status        String   @default("pending")
+  claimedBy     Int?
+  workspaceIds  String?
+  createdAt     DateTime @default(now())
+  createdBy     Int
+  lastUpdatedAt DateTime @default(now())
+}
+
+model system_settings {
+  id            Int      @id @default(autoincrement())
+  label         String   @unique
+  value         String?
+  createdAt     DateTime @default(now())
+  lastUpdatedAt DateTime @default(now())
+}
+
+model users {
+  id                           Int                           @id @default(autoincrement())
+  username                     String?                       @unique
+  password                     String
+  pfpFilename                  String?
+  role                         String                        @default("default")
+  suspended                    Int                           @default(0)
+  seen_recovery_codes          Boolean?                      @default(false)
+  createdAt                    DateTime                      @default(now())
+  lastUpdatedAt                DateTime                      @default(now())
+  dailyMessageLimit            Int?
+  bio                          String?                       @default("")
+  web_push_subscription_config String?
+  // === Praxia enrichments (Plan 02) ===
+  cabinet_id                   String?
+  praxia_role                  String?                       @default("lawyer") // 'admin' | 'manager' | 'lawyer' | 'readonly'
+  is_active                    Boolean                       @default(true)
+  deactivated_at               DateTime?
+  email                        String?
+  full_name                    String?
+  last_active_at               DateTime?
+  // === Praxia relations ===
+  cabinet                      cabinet?                      @relation(fields: [cabinet_id], references: [id])
+  praxia_devices               praxia_device[]               @relation("DeviceUser")
+  revoked_praxia_devices       praxia_device[]               @relation("DeviceRevoker")
+  case_files_created           case_file[]                   @relation("CaseFileCreatedBy")
+  case_file_memberships        case_file_member[]            @relation("CaseFileMember")
+  case_file_memberships_added  case_file_member[]            @relation("CaseFileMemberAdder")
+  praxia_api_keys              praxia_api_key[]
+  signed_charters              charter[]
+  api_tokens_created           api_token[]                   @relation("ApiTokenCreator")
+  api_tokens_revoked           api_token[]                   @relation("ApiTokenRevoker")
+  audit_logs                   audit_log[]
+  compliance_score_history     compliance_score_history[]
+  reports_generated            report[]
+  notifications                notification[]
+  // === AnythingLLM relations ===
+  workspace_chats              workspace_chats[]
+  workspace_users              workspace_users[]
+  embed_configs                embed_configs[]
+  embed_chats                  embed_chats[]
+  threads                      workspace_threads[]
+  recovery_codes               recovery_codes[]
+  password_reset_tokens        password_reset_tokens[]
+  workspace_agent_invocations  workspace_agent_invocations[]
+  slash_command_presets        slash_command_presets[]
+  browser_extension_api_keys   browser_extension_api_keys[]
+  temporary_auth_tokens        temporary_auth_tokens[]
+  system_prompt_variables      system_prompt_variables[]
+  prompt_history               prompt_history[]
+  desktop_mobile_devices       desktop_mobile_devices[]
+  workspace_parsed_files       workspace_parsed_files[]
+}
+
+model recovery_codes {
+  id        Int      @id @default(autoincrement())
+  user_id   Int
+  code_hash String
+  createdAt DateTime @default(now())
+  user      users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+model password_reset_tokens {
+  id        Int      @id @default(autoincrement())
+  user_id   Int
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+model document_vectors {
+  id            Int      @id @default(autoincrement())
+  docId         String
+  vectorId      String
+  createdAt     DateTime @default(now())
+  lastUpdatedAt DateTime @default(now())
+}
+
+model workspaces {
+  id                           Int                            @id @default(autoincrement())
+  name                         String
+  slug                         String                         @unique
+  vectorTag                    String?
+  createdAt                    DateTime                       @default(now())
+  openAiTemp                   Float?
+  openAiHistory                Int                            @default(20)
+  lastUpdatedAt                DateTime                       @default(now())
+  // THIS IS THE SYSTEM PROMPT FOR THE WORKSPACE
+  openAiPrompt                 String?
+  similarityThreshold          Float?                         @default(0.25)
+  chatProvider                 String?
+  chatModel                    String?
+  topN                         Int?                           @default(4)
+  chatMode                     String?                        @default("chat")
+  pfpFilename                  String?
+  agentProvider                String?
+  agentModel                   String?
+  queryRefusalResponse         String?
+  vectorSearchMode             String?                        @default("default")
+  // === Praxia enrichments (Plan 02) ===
+  case_file_id                 String?
+  default_sensitivity          String?                        @default("medium") // 'low' | 'medium' | 'high' | 'max'
+  case_file                    case_file?                     @relation(fields: [case_file_id], references: [id])
+  // === AnythingLLM relations ===
+  workspace_users              workspace_users[]
+  documents                    workspace_documents[]
+  workspace_suggested_messages workspace_suggested_messages[]
+  embed_configs                embed_configs[]
+  threads                      workspace_threads[]
+  workspace_agent_invocations  workspace_agent_invocations[]
+  prompt_history               prompt_history[]
+  workspace_parsed_files       workspace_parsed_files[]
+}
+
+model workspace_threads {
+  id                     Int                      @id @default(autoincrement())
+  name                   String
+  slug                   String                   @unique
+  workspace_id           Int
+  user_id                Int?
+  createdAt              DateTime                 @default(now())
+  lastUpdatedAt          DateTime                 @default(now())
+  workspace              workspaces               @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  user                   users?                   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  workspace_parsed_files workspace_parsed_files[]
+
+  @@index([workspace_id])
+  @@index([user_id])
+}
+
+model workspace_suggested_messages {
+  id            Int        @id @default(autoincrement())
+  workspaceId   Int
+  heading       String
+  message       String
+  createdAt     DateTime   @default(now())
+  lastUpdatedAt DateTime   @default(now())
+  workspace     workspaces @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model workspace_chats {
+  id             Int      @id @default(autoincrement())
+  workspaceId    Int
+  prompt         String
+  response       String
+  include        Boolean  @default(true)
+  user_id        Int?
+  thread_id      Int? // No relation to prevent whole table migration
+  api_session_id String? // String identifier for only the dev API to partition chats in any mode.
+  createdAt      DateTime @default(now())
+  lastUpdatedAt  DateTime @default(now())
+  feedbackScore  Boolean?
+  users          users?   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model workspace_agent_invocations {
+  id            Int        @id @default(autoincrement())
+  uuid          String     @unique
+  prompt        String // Contains agent invocation to parse + option additional text for seed.
+  closed        Boolean    @default(false)
+  user_id       Int?
+  thread_id     Int? // No relation to prevent whole table migration
+  workspace_id  Int
+  createdAt     DateTime   @default(now())
+  lastUpdatedAt DateTime   @default(now())
+  user          users?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  workspace     workspaces @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([uuid])
+}
+
+model workspace_users {
+  id            Int        @id @default(autoincrement())
+  user_id       Int
+  workspace_id  Int
+  createdAt     DateTime   @default(now())
+  lastUpdatedAt DateTime   @default(now())
+  workspaces    workspaces @relation(fields: [workspace_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  users         users      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model cache_data {
+  id            Int       @id @default(autoincrement())
+  name          String
+  data          String
+  belongsTo     String?
+  byId          Int?
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+  lastUpdatedAt DateTime  @default(now())
+}
+
+model embed_configs {
+  id                         Int           @id @default(autoincrement())
+  uuid                       String        @unique
+  enabled                    Boolean       @default(false)
+  chat_mode                  String        @default("query")
+  allowlist_domains          String?
+  allow_model_override       Boolean       @default(false)
+  allow_temperature_override Boolean       @default(false)
+  allow_prompt_override      Boolean       @default(false)
+  max_chats_per_day          Int?
+  max_chats_per_session      Int?
+  message_limit              Int?          @default(20)
+  workspace_id               Int
+  createdBy                  Int?
+  usersId                    Int?
+  createdAt                  DateTime      @default(now())
+  workspace                  workspaces    @relation(fields: [workspace_id], references: [id], onDelete: Cascade)
+  embed_chats                embed_chats[]
+  users                      users?        @relation(fields: [usersId], references: [id])
+}
+
+model embed_chats {
+  id                     Int           @id @default(autoincrement())
+  prompt                 String
+  response               String
+  session_id             String
+  include                Boolean       @default(true)
+  connection_information String?
+  embed_id               Int
+  usersId                Int?
+  createdAt              DateTime      @default(now())
+  embed_config           embed_configs @relation(fields: [embed_id], references: [id], onDelete: Cascade)
+  users                  users?        @relation(fields: [usersId], references: [id])
+}
+
+model event_logs {
+  id         Int      @id @default(autoincrement())
+  event      String
+  metadata   String?
+  userId     Int?
+  occurredAt DateTime @default(now())
+
+  @@index([event])
+}
+
+model slash_command_presets {
+  id            Int      @id @default(autoincrement())
+  command       String
+  prompt        String
+  description   String
+  uid           Int      @default(0) // 0 is null user
+  userId        Int?
+  createdAt     DateTime @default(now())
+  lastUpdatedAt DateTime @default(now())
+  user          users?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([uid, command])
+}
+
+model document_sync_queues {
+  id             Int                        @id @default(autoincrement())
+  staleAfterMs   Int                        @default(604800000) // 7 days
+  nextSyncAt     DateTime
+  createdAt      DateTime                   @default(now())
+  lastSyncedAt   DateTime                   @default(now())
+  workspaceDocId Int                        @unique
+  workspaceDoc   workspace_documents?       @relation(fields: [workspaceDocId], references: [id], onDelete: Cascade)
+  runs           document_sync_executions[]
+}
+
+model document_sync_executions {
+  id        Int                  @id @default(autoincrement())
+  queueId   Int
+  status    String               @default("unknown")
+  result    String?
+  createdAt DateTime             @default(now())
+  queue     document_sync_queues @relation(fields: [queueId], references: [id], onDelete: Cascade)
+}
+
+model browser_extension_api_keys {
+  id            Int      @id @default(autoincrement())
+  key           String   @unique
+  user_id       Int?
+  createdAt     DateTime @default(now())
+  lastUpdatedAt DateTime @updatedAt
+  user          users?   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+model temporary_auth_tokens {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
+
+model system_prompt_variables {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique
+  value       String?
+  description String?
+  type        String   @default("system") // system, user, dynamic
+  userId      Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        users?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model prompt_history {
+  id          Int        @id @default(autoincrement())
+  workspace   workspaces @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId Int
+  prompt      String
+  modifiedBy  Int?
+  modifiedAt  DateTime   @default(now())
+  user        users?     @relation(fields: [modifiedBy], references: [id])
+
+  @@index([workspaceId])
+}
+
+// Schema specific to mobile app <> Desktop app connection
+model desktop_mobile_devices {
+  id         Int      @id @default(autoincrement())
+  deviceOs   String
+  deviceName String
+  token      String   @unique
+  approved   Boolean  @default(false)
+  userId     Int?
+  createdAt  DateTime @default(now())
+  user       users?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model workspace_parsed_files {
+  id                 Int                @id @default(autoincrement())
+  filename           String             @unique
+  workspaceId        Int
+  userId             Int?
+  threadId           Int?
+  metadata           String?
+  tokenCountEstimate Int?               @default(0)
+  createdAt          DateTime           @default(now())
+  workspace          workspaces         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user               users?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  thread             workspace_threads? @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model external_communication_connectors {
+  id            Int      @id @default(autoincrement())
+  type          String   @unique
+  config        String   @default("{}")
+  active        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  lastUpdatedAt DateTime @default(now())
+}
+
+// ============================================================
+// Praxia models (Plan 02 — design doc §7)
+// ============================================================
+// Convention: snake_case (cohérent AnythingLLM), enums encodés en String.
+// UUIDs en String pour les domaines Praxia (vs Int autoincrement AnythingLLM).
+// La DB entière est chiffrée par SQLCipher (Plan 08), donc on stocke en clair.
+// audit_log = append-only au niveau applicatif (pas de UPDATE/DELETE en code).
+
+// --- Domaine Identité & cabinet (§7.1) ----------------------
+
+model cabinet {
+  id                     String    @id @default(uuid())
+  name                   String
+  api_key_keychain_ref   String? // ref vers la clé dans le Keychain OS
+  salt_for_case_ref_hash String? // sel HMAC pour hash refs dossier
+  cloud_user_id          String? // id Bubble
+  plan                   String    @default("solo") // 'solo' | 'cabinet' | 'enterprise'
+  max_seats              Int       @default(1)
+  jurisdiction           String    @default("FR") // 'FR' | 'QC' | 'BOTH'
+  pack_id                String?
+  created_at             DateTime  @default(now())
+  last_sync_at           DateTime?
+
+  users                    users[]
+  praxia_devices           praxia_device[]
+  case_files               case_file[]
+  tags                     tag[]
+  routing_policies         routing_policy[]
+  charters                 charter[]
+  cabinet_settings         cabinet_settings[]
+  api_tokens               api_token[]
+  compliance_score_history compliance_score_history[]
+  reports                  report[]
+  agents                   agent[]
+  notifications            notification[]
+}
+
+model praxia_device {
+  id                 String    @id @default(uuid())
+  cabinet_id         String
+  user_id            Int
+  name               String
+  os_family          String // 'macos' | 'windows' | 'linux'
+  ram_gb             Int?
+  cpu_arch           String?
+  gpu_info           String?
+  selected_llm_model String?
+  is_active          Boolean   @default(true)
+  revoked_at         DateTime?
+  revoked_by_id      Int?
+  revocation_reason  String?
+  registered_at      DateTime  @default(now())
+  last_heartbeat_at  DateTime?
+
+  cabinet    cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  user       users   @relation("DeviceUser", fields: [user_id], references: [id], onDelete: Cascade)
+  revoked_by users?  @relation("DeviceRevoker", fields: [revoked_by_id], references: [id])
+
+  @@index([cabinet_id, last_heartbeat_at])
+}
+
+// --- Domaine Dossiers clients (§7.2) ------------------------
+
+model case_file {
+  id            String    @id @default(uuid())
+  cabinet_id    String
+  reference     String // ex: "DOSS-4521"
+  label         String // ex: "Aff. Martin / SAS XYZ"
+  client_name   String? // chiffré au repos via SQLCipher
+  sensitivity   String    @default("medium") // 'low' | 'medium' | 'high' | 'max'
+  jurisdiction  String?
+  status        String    @default("active") // 'active' | 'archived' | 'closed'
+  created_by_id Int
+  created_at    DateTime  @default(now())
+  archived_at   DateTime?
+
+  cabinet    cabinet            @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  created_by users              @relation("CaseFileCreatedBy", fields: [created_by_id], references: [id])
+  members    case_file_member[]
+  tags       case_file_tag[]
+  workspaces workspaces[]
+  audit_logs audit_log[]
+
+  @@unique([cabinet_id, reference])
+  @@index([cabinet_id, status])
+}
+
+model case_file_member {
+  id           String   @id @default(uuid())
+  case_file_id String
+  user_id      Int
+  access_level String   @default("collaborator") // 'owner' | 'collaborator' | 'reader'
+  added_at     DateTime @default(now())
+  added_by_id  Int
+
+  case_file case_file @relation(fields: [case_file_id], references: [id], onDelete: Cascade)
+  user      users     @relation("CaseFileMember", fields: [user_id], references: [id], onDelete: Cascade)
+  added_by  users     @relation("CaseFileMemberAdder", fields: [added_by_id], references: [id])
+
+  @@unique([case_file_id, user_id])
+}
+
+model tag {
+  id         String  @id @default(uuid())
+  cabinet_id String
+  label      String
+  color      String?
+
+  cabinet    cabinet         @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  case_files case_file_tag[]
+
+  @@unique([cabinet_id, label])
+}
+
+model case_file_tag {
+  case_file_id String
+  tag_id       String
+
+  case_file case_file @relation(fields: [case_file_id], references: [id], onDelete: Cascade)
+  tag       tag       @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+  @@id([case_file_id, tag_id])
+}
+
+// --- Domaine LLM providers & politiques (§7.4) -------------
+
+model llm_model {
+  id              String    @id @default(uuid())
+  slug            String    @unique // "gemma-4-26b-a4b"
+  name            String
+  family          String // 'mistral' | 'gemma' | 'qwen' | 'llama' | 'phi'
+  version         String?
+  quantization    String? // 'Q4_K_M' | 'Q5_K_M' | 'Q8_0'
+  size_bytes      BigInt?
+  min_ram_gb      Int?
+  ollama_pull_id  String? // "gemma:26b-a4b-q5"
+  checksum_sha256 String?
+  status          String    @default("available") // 'available' | 'downloading' | 'installed' | 'active'
+  installed_at    DateTime?
+
+  audit_logs audit_log[]
+}
+
+model praxia_api_key {
+  id            String    @id @default(uuid())
+  provider_slug String // 'perplexity' (V1)
+  user_id       Int
+  keychain_ref  String // pas la clé en clair
+  label         String?
+  created_at    DateTime  @default(now())
+  last_used_at  DateTime?
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model routing_policy {
+  id         String   @id @default(uuid())
+  cabinet_id String
+  name       String
+  version    Int      @default(1)
+  rules_json String   @default("{}")
+  signature  String? // signature Bubble pour vérification
+  is_default Boolean  @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  cabinet cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+}
+
+model charter {
+  id               String    @id @default(uuid())
+  cabinet_id       String
+  version          Int       @default(1)
+  content_markdown String
+  signed_by_id     Int?
+  signed_at        DateTime?
+  signature_hash   String?
+  documenso_id     String?
+
+  cabinet   cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  signed_by users?  @relation(fields: [signed_by_id], references: [id])
+}
+
+model cabinet_settings {
+  id         String    @id @default(uuid())
+  cabinet_id String
+  key        String
+  value_json String    @default("{}")
+  synced_at  DateTime?
+
+  cabinet cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+
+  @@unique([cabinet_id, key])
+}
+
+model api_token {
+  id                          String    @id @default(uuid())
+  cabinet_id                  String
+  created_by_id               Int
+  name                        String // "Bubble integration", "n8n production"
+  token_hash                  String // bcrypt hash
+  scopes_json                 String    @default("[]") // ['chat','embeddings','agents','cases']
+  rate_limit_tokens_per_day   Int?
+  rate_limit_requests_per_day Int?
+  expires_at                  DateTime?
+  revoked_at                  DateTime?
+  revoked_by_id               Int?
+  last_used_at                DateTime?
+  total_calls                 BigInt    @default(0)
+  created_at                  DateTime  @default(now())
+
+  cabinet    cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  created_by users   @relation("ApiTokenCreator", fields: [created_by_id], references: [id])
+  revoked_by users?  @relation("ApiTokenRevoker", fields: [revoked_by_id], references: [id])
+}
+
+// --- Domaine Audit & conformité (§7.5) ----------------------
+
+model audit_log {
+  id                     String    @id @default(uuid())
+  timestamp              DateTime  @default(now())
+  user_id                Int?
+  case_file_id           String?
+  workspace_id           Int?
+  thread_id              Int?
+  message_id             Int?
+  action_type            String // 'chat' | 'rag_query' | 'web_search' | 'web_scrape' | 'document_upload' | 'doc_export' | 'agent_run' | 'config_change'
+  llm_model_id           String?
+  routing_decision       String? // 'local' | 'web_n1_legal_source' | 'web_n2_search_api' | 'web_n3_scrape_url' | 'blocked'
+  routing_reason         String?
+  sensitivity_used       String?
+  tokens_in              Int?
+  tokens_out             Int?
+  duration_ms            Int?
+  status                 String    @default("success") // 'success' | 'error' | 'blocked' | 'override' | 'cancelled' (génération arrêtée par le client)
+  override_justification String?
+  pii_detected_count     Int       @default(0)
+  pii_blocked_count      Int       @default(0)
+  prompt_excerpt         String? // 500 chars max — LOCAL (DB chiffrée SQLCipher)
+  response_excerpt       String? // 500 chars max — LOCAL (DB chiffrée SQLCipher)
+  prompt_hash            String? // sha256
+  cost_eur               Float?
+  client_version         String?
+  prev_log_hash          String? // Merkle chain
+  entry_hash             String // sha256 de cette entrée
+  synced_to_cloud        Boolean   @default(false)
+  synced_at              DateTime?
+
+  user               users?             @relation(fields: [user_id], references: [id])
+  case_file          case_file?         @relation(fields: [case_file_id], references: [id])
+  llm_model          llm_model?         @relation(fields: [llm_model_id], references: [id])
+  pii_detections     pii_detection[]
+  cloud_sync_entries cloud_sync_queue[]
+  agent_runs         agent_run[]
+
+  @@index([timestamp])
+  @@index([user_id, timestamp])
+  @@index([case_file_id, timestamp])
+  @@index([routing_decision])
+}
+
+model pii_detection {
+  id                String  @id @default(uuid())
+  audit_log_id      String
+  pii_type          String // 'person_name' | 'address' | 'phone' | 'email' | 'siret' | 'rg_number' | 'insee' | 'neq' | 'ramq' | 'nas' | 'organization' | etc.
+  method            String // 'regex' | 'gliner'
+  start_offset      Int
+  end_offset        Int
+  replacement_token String // "[personne 1]"
+  confidence        Float? // gliner only
+  replaced          Boolean @default(true)
+
+  audit_log audit_log @relation(fields: [audit_log_id], references: [id], onDelete: Cascade)
+}
+
+model cloud_sync_queue {
+  id              String    @id @default(uuid())
+  audit_log_id    String
+  payload_json    String // projection sans contenu pour Bubble
+  attempts        Int       @default(0)
+  last_attempt_at DateTime?
+  last_error      String?
+  status          String    @default("pending") // 'pending' | 'sent' | 'failed'
+  created_at      DateTime  @default(now())
+  sent_at         DateTime?
+
+  audit_log audit_log @relation(fields: [audit_log_id], references: [id], onDelete: Cascade)
+
+  @@index([status, attempts])
+}
+
+model compliance_score_history {
+  id           String   @id @default(uuid())
+  cabinet_id   String
+  user_id      Int?
+  period       String // 'day' | 'week' | 'month'
+  period_start DateTime
+  period_end   DateTime
+  score        Int // 0-100
+  factors_json String   @default("{}")
+  computed_at  DateTime @default(now())
+
+  cabinet cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  user    users?  @relation(fields: [user_id], references: [id])
+}
+
+model report {
+  id                 String   @id @default(uuid())
+  cabinet_id         String
+  type               String // 'monthly' | 'annual' | 'syndic_export' | 'cnil_request'
+  period_start       DateTime
+  period_end         DateTime
+  file_path          String // PDF local chiffré
+  file_hash          String // sha256
+  encryption_key_ref String?
+  uploaded_to_cloud  Boolean  @default(false)
+  cloud_blob_id      String?
+  documenso_id       String?
+  generated_by_id    Int
+  generated_at       DateTime @default(now())
+
+  cabinet      cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  generated_by users   @relation(fields: [generated_by_id], references: [id])
+}
+
+// --- Domaine Agents (§7.6) ----------------------------------
+
+model agent {
+  id                   String    @id @default(uuid())
+  cabinet_id           String
+  template_slug        String // "lea-veille-jurisprudence"
+  display_name         String // "Léa"
+  role                 String // "Veille jurisprudence"
+  description          String?
+  avatar_asset_url     String?
+  system_prompt        String
+  allowed_tools_json   String    @default("[]") // ['web_search','doc_index',...]
+  allowed_sources_json String    @default("[]")
+  status               String    @default("active") // 'active' | 'paused' | 'configuring'
+  trigger_type         String    @default("manual") // 'cron' | 'event' | 'manual'
+  cron_expression      String?
+  event_trigger        String? // "document_uploaded_to_high_sensitivity_case"
+  created_at           DateTime  @default(now())
+  updated_at           DateTime  @default(now())
+  last_run_at          DateTime?
+
+  cabinet cabinet     @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+  runs    agent_run[]
+}
+
+model agent_run {
+  id               String    @id @default(uuid())
+  agent_id         String
+  triggered_by     String // 'cron' | 'event' | 'manual_user_id'
+  started_at       DateTime  @default(now())
+  finished_at      DateTime?
+  status           String    @default("running") // 'running' | 'success' | 'error' | 'cancelled'
+  output_summary   String?
+  output_full_path String?
+  tokens_total     Int?
+  duration_ms      Int?
+  audit_log_id     String?
+  results_count    Int?
+
+  agent     agent      @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+  audit_log audit_log? @relation(fields: [audit_log_id], references: [id])
+
+  @@index([agent_id, started_at])
+}
+
+model notification {
+  id                  String    @id @default(uuid())
+  user_id             Int
+  cabinet_id          String
+  type                String // 'echeance' | 'agent_result' | 'security_alert' | 'system' | 'sync_error'
+  severity            String    @default("info") // 'info' | 'warning' | 'critical'
+  title               String
+  body                String?
+  related_entity_type String? // 'case_file' | 'agent_run' | 'audit_log'
+  related_entity_id   String?
+  read_at             DateTime?
+  action_url          String? // praxia://case/4521
+  created_at          DateTime  @default(now())
+  expires_at          DateTime?
+
+  user    users   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  cabinet cabinet @relation(fields: [cabinet_id], references: [id], onDelete: Cascade)
+}

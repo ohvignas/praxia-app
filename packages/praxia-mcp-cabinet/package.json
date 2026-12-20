@@ -1,0 +1,43 @@
+{
+  "name": "@praxia/mcp-cabinet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur MCP local Praxia — clients, affaires et emails du cabinet",
+  "license": "AGPL-3.0-or-later",
+  "main": "./dist/server.js",
+  "exports": {
+    ".": "./dist/server.js",
+    "./create-server": {
+      "types": "./dist/create-server.d.ts",
+      "import": "./dist/create-server.js"
+    }
+  },
+  "bin": {
+    "praxia-mcp-cabinet": "./dist/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf dist node_modules .turbo"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@praxia/cabinet-data": "workspace:*",
+    "@praxia/pii-detector": "workspace:*",
+    "better-sqlite3-multiple-ciphers": "^13.2.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.0",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.12"
+  }
+}

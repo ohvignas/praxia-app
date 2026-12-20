@@ -1,0 +1,95 @@
+{
+  "$comment": "Tests autorisés à être ignorés. Lu par scripts/ci/check-skips.mjs après l'étape test de run-suite.sh : un test ignoré hors de cette liste, ou plus de tests ignorés que `max` pour un fichier, fait échouer la suite. `max` = nombre EXACT de tests ignorés mesuré sur le vérificateur (conteneur en uid 1000, sans variable PRAXIA_*, sans binaire Electron ni modèle) : un `max` trop haut, une entrée sans aucun ignoré ou dont le fichier a disparu font échouer aussi, la liste ne peut que rétrécir. Le vérificateur compare cette liste à celle de `main` (--base) : toute entrée ajoutée ou tout `max` relevé est refusé. Ajouter une entrée exige une condition et une raison ; ne jamais y mettre un test ignoré parce qu'un artefact de build manque (ces tests doivent échouer, pas être ignorés). Sur une machine qui a le binaire Electron ou un modèle GLiNER, certains plafonds sont trop hauts et l'étape le dit : ce n'est pas la mesure de référence.",
+  "skips": [
+    {
+      "file": "packages/desktop/tests/legal-api-token.electron.test.ts",
+      "max": 3,
+      "condition": "binaire Electron absent (node_modules/electron/dist non téléchargé)",
+      "reason": "Les tests lancent le vrai binaire Electron en ELECTRON_RUN_AS_NODE. Le vérificateur installe hors ligne sans télécharger le binaire : ignorés là-bas, joués sur le Mac. Les faire tourner dans le conteneur : voir docs/ops/praxia-ci.md, « Tests ignorés »."
+    },
+    {
+      "file": "packages/desktop/tests/backend-secrets.electron.test.ts",
+      "max": 4,
+      "condition": "binaire Electron absent (node_modules/electron/dist non téléchargé)",
+      "reason": "Même raison : la suite « electron run-as-node » a besoin du vrai binaire. La suite « node » tourne toujours."
+    },
+    {
+      "file": "packages/desktop/tests/pseudonymizer-gliner.integration.test.ts",
+      "max": 8,
+      "condition": "PRAXIA_GLINER_MODEL_DIR non défini (8 tests), ou défini (le test témoin « SAUTÉ », 1 test)",
+      "reason": "Le modèle GLiNER réel pèse plusieurs centaines de Mo, n'est pas téléchargé par la suite. Le test témoin rend le saut visible dans le rapport."
+    },
+    {
+      "file": "packages/server/tests/pii-real-gliner.integration.test.ts",
+      "max": 6,
+      "condition": "PRAXIA_GLINER_MODEL_DIR absent ou modèle incomplet (6 tests), ou modèle présent (le témoin, 1 test)",
+      "reason": "Modèle GLiNER réel non téléchargé par la suite ; le test témoin rend le saut visible."
+    },
+    {
+      "file": "packages/server/tests/legal-remote/remote-legal.live.test.ts",
+      "max": 1,
+      "condition": "PRAXIA_LEGAL_API_LIVE différent de « 1 »",
+      "reason": "Test contre le vrai serveur praxia-legal-api : réseau, jeton et coût. Lancé à la main."
+    },
+    {
+      "file": "packages/server/tests/openai/analyses-textes-de-loi.live.test.ts",
+      "max": 1,
+      "condition": "PRAXIA_LEGAL_API_LIVE différent de « 1 »",
+      "reason": "Test contre le serveur juridique réel : réseau et jeton. Lancé à la main."
+    },
+    {
+      "file": "packages/server/tests/praxia/rag-eval/rag-eval.test.ts",
+      "max": 1,
+      "condition": "PRAXIA_EVAL_FULL différent de « 1 »",
+      "reason": "Évaluation RAG complète, longue : réservée aux lancements explicites."
+    },
+    {
+      "file": "packages/praxia-pii-detector/tests/integration.test.ts",
+      "max": 4,
+      "condition": "PRAXIA_GLINER_MODEL_DIR non défini (4 tests), ou défini (le témoin, 1 test)",
+      "reason": "Modèle GLiNER réel non téléchargé par la suite ; le test témoin rend le saut visible."
+    },
+    {
+      "file": "packages/praxia-pack-ops/tests/gliner-person.integration.test.ts",
+      "max": 1,
+      "condition": "PRAXIA_GLINER_IT différent de « 1 »",
+      "reason": "Modèle GLiNER réel, non téléchargé par la suite."
+    },
+    {
+      "file": "packages/praxia-pack-ops/tests/r2-store.integration.test.ts",
+      "max": 1,
+      "condition": "R2_INTEGRATION différent de « 1 »",
+      "reason": "Intégration contre un vrai bucket R2 : secrets et coût, jamais dans la suite."
+    },
+    {
+      "file": "packages/praxia-pack-ops/tests/raw-store/t6-raw-keys.test.ts",
+      "max": 1,
+      "condition": "R2_RAW_LISTING différent de « 1 »",
+      "reason": "Liste le vrai bucket de fabrication : accès réseau et secrets, lancé à la main."
+    },
+    {
+      "file": "packages/praxia-legal-server-index/tests/bm25-perf.test.ts",
+      "max": 1,
+      "condition": "PRAXIA_BM25_BENCH différent de « 1 »",
+      "reason": "Banc de performance sur 200 000 chunks : long, bruité, hors suite."
+    },
+    {
+      "file": "packages/praxia-legal-server-index/tests/search-bench.test.ts",
+      "max": 1,
+      "condition": "PRAXIA_BM25_BENCH différent de « 1 »",
+      "reason": "Banc de performance de searchServer : hors suite."
+    },
+    {
+      "file": "packages/praxia-legal-server-index/tests/published-base.e2e.test.ts",
+      "max": 2,
+      "condition": "PRAXIA_SERVER_BASE_DIR non défini",
+      "reason": "Vérifie une base réellement publiée (réseau, volume) : lancé à la main après une publication."
+    },
+    {
+      "file": "packages/desktop/tests/probe-mode.test.ts",
+      "max": 4,
+      "condition": "process.platform différent de « darwin » (4 tests)",
+      "reason": "1) « systemTempRoots racine donnée par le système » : interroge le vrai /usr/bin/getconf DARWIN_USER_TEMP_DIR et attend une racine /private/var/folders/…/T, propres à macOS (sous Linux la clé n'existe pas : seul le repli /private/tmp reste, déjà couvert par les cas « getconf injectable »). 2-4) Cas NFC/NFD (racine temporaire, home, dataRoot) : APFS (macOS) traite « André » composé et décomposé comme le même dossier, ext4 non. Sans objet sous Linux ; joués sur le Mac."
+    }
+  ]
+}

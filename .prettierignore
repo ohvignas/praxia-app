@@ -1,0 +1,17 @@
+# Build outputs
+dist/
+build/
+.turbo/
+.next/
+out/
+
+# Generated
+**/prisma/migrations/**
+**/.prisma/**
+pnpm-lock.yaml
+
+# OS / misc
+.DS_Store
+
+# Markdown — formatting handled by editors
+**/*.md
