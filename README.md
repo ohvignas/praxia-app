@@ -1,4 +1,4 @@
-# Praxia
+# Praxia OS
 
 Praxia est une application de bureau (macOS) d'intelligence artificielle pour les avocats. Le modèle de langage
 tourne sur le poste de l'avocat, grâce à [Ollama](https://ollama.com) : les pièces des dossiers, les questions et les

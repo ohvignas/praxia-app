@@ -35,6 +35,6 @@ gh api repos/Mintplex-Labs/anything-llm/git/refs/tags/v1.12.1 --jq '.object.sha'
 ## Conformité MIT
 
 Le fichier `LICENSE` à la racine conserve la mention `Copyright (c) Mintplex Labs Inc.` conformément à la licence MIT.
-Dans le dépôt public `praxia-app`, `LICENSE` contient le texte AGPL-3.0-or-later et la licence MIT d'origine est
+Dans le dépôt public `praxia-os`, `LICENSE` contient le texte AGPL-3.0-or-later et la licence MIT d'origine est
 conservée dans `LICENSES/MIT-AnythingLLM.txt` (avec les crédits dans `NOTICE`).
 Le fichier `NOTICE` détaille les crédits et les modifications apportées par Praxia.
